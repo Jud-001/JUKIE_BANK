@@ -1,0 +1,96 @@
+import random
+
+users = {}
+
+def main_menu():
+    print('Welcome to Jukie Bank')
+    print('[1] Sign-up')
+    print('[2] Log-in')
+    print('[3] Quit')
+    print('Type the number for each option')
+    return input(': ').strip()
+
+def sign_up():
+    name = input("Enter your name here: ").strip().upper()
+    if not name.isalpha():
+        print('Not your real name, not even a name!!!')
+        return
+    account_number = str(random.randint(10000000, 99999999))
+    pin = str(random.randint(1000, 9999))
+    users[account_number] = {'name': name, 'pin': pin, 'balance': 0}
+    print(f"\nWelcome {name} to Jukie Bank!")
+    print(f"Your account number: {account_number}")
+    print(f"Your PIN: {pin}\n")
+
+def log_in():
+    acc = input("Enter your account number: ").strip()
+    pin = input("Enter your PIN: ").strip()
+    user = users.get(acc)
+    if user and user['pin'] == pin:
+        print(f"\nWelcome back, {user['name']}!")
+        banking_menu(acc)
+    else:
+        print("Invalid account number or PIN.\n")
+
+def banking_menu(acc):
+    while True:
+        print("\nBanking Menu")
+        print("[1] Check Balance")
+        print("[2] Deposit")
+        print("[3] Withdraw")
+        print("[4] Logout")
+        choice = input(": ").strip()
+        if choice == '1':
+            print(f"Your balance is: ${users[acc]['balance']}")
+        elif choice == '2':
+            deposit(acc)
+        elif choice == '3':
+            withdraw(acc)
+        elif choice == '4':
+            print("Logging out...\n")
+            break
+        else:
+            print("Invalid option, please try again.")
+
+def deposit(acc):
+    try:
+        amount = float(input("Enter amount to deposit: "))
+        if amount <= 0:
+            print("Amount must be positive.")
+        else:
+            users[acc]['balance'] += amount
+            print(f"Deposited ${amount}. New balance: ${users[acc]['balance']}")
+    except ValueError:
+        print("Invalid amount.")
+
+def withdraw(acc):
+    try:
+        amount = float(input("Enter amount to withdraw: "))
+        if amount <= 0:
+            print("Amount must be positive.")
+        elif amount > users[acc]['balance']:
+            print("Insufficient funds.")
+        else:
+            users[acc]['balance'] -= amount
+            print(f"Withdrew ${amount}. New balance: ${users[acc]['balance']}")
+    except ValueError:
+        print("Invalid amount.")
+
+def cancel():
+    print("Thank you for using Jukie Bank. Goodbye!")
+
+def main():
+    while True:
+        choice = main_menu()
+        if choice == '1':
+            sign_up()
+        elif choice == '2':
+            log_in()
+        elif choice == '3':
+            cancel()
+            break
+        else:
+            print("Invalid option. Please try again.\n")
+
+if __name__ == '__main__':
+    main()
